@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="atelier">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Atelier Sudoku — Refined Daily Puzzle</title>
+  <meta name="description" content="A beautifully crafted Sudoku web app with unique random puzzles across Beginner, Intermediate, and Advanced levels, smart logical hints, pencil notes, themes, and stats.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231A1D21'/%3E%3Cpath d='M12 6v20M20 6v20M6 12h20M6 20h20' stroke='%23E2B45A' stroke-width='1.5' stroke-opacity='0.75'/%3E%3Ctext x='16' y='20.5' font-family='Georgia,serif' font-size='11' font-weight='bold' text-anchor='middle' fill='%23F6F2EA'%3E9%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="ambient-grain" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+        </div>
+        <div class="brand-copy">
+          <h1 class="brand-title">Atelier Sudoku</h1>
+          <span class="brand-sub" id="puzzle-subtitle">Unique · Symmetric</span>
+        </div>
+      </div>
+
+      <!-- Difficulty Segmented Switcher -->
+      <nav class="diff-switcher" aria-label="Difficulty level">
+        <span class="diff-indicator" id="diff-indicator" aria-hidden="true"></span>
+        <button class="diff-btn is-active" data-diff="beginner" type="button">Beginner</button>
+        <button class="diff-btn" data-diff="intermediate" type="button">Intermediate</button>
+        <button class="diff-btn" data-diff="advanced" type="button">Advanced</button>
+      </nav>
+
+      <!-- Header Utility Controls -->
+      <div class="topbar-actions">
+        <div class="theme-switcher" role="group" aria-label="Color theme">
+          <button class="theme-dot is-active" data-theme-choice="atelier" type="button" title="Atelier (Light Paper)" aria-label="Atelier light theme"></button>
+          <button class="theme-dot" data-theme-choice="sage" type="button" title="Sage (Botanical)" aria-label="Sage botanical theme"></button>
+          <button class="theme-dot" data-theme-choice="obsidian" type="button" title="Obsidian (Dark)" aria-label="Obsidian dark theme"></button>
+        </div>
+
+        <button class="icon-btn" id="btn-stats" type="button" title="Statistics" aria-label="Open statistics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 20V10M12 20V4M6 20v-6"/>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="btn-settings" type="button" title="Settings &amp; shortcuts" aria-label="Open settings and keyboard shortcuts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="stage">
+      <!-- Board Column -->
+      <section class="board-column" aria-label="Sudoku board">
+        <!-- Mobile-compact status strip above board -->
+        <div class="board-meta-bar">
+          <div class="meta-pill">
+            <span class="meta-label">Clues</span>
+            <span class="meta-value" id="meta-clues">—</span>
+          </div>
+          <div class="meta-pill">
+            <span class="meta-label">Mistakes</span>
+            <span class="meta-value" id="meta-mistakes">0</span>
+          </div>
+          <div class="meta-pill timer-pill">
+            <span class="meta-value" id="meta-timer">00:00</span>
+            <button class="pause-btn" id="btn-pause" type="button" title="Pause game (P)" aria-label="Pause game">
+              <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="4" width="4" height="16" rx="1"/>
+                <rect x="14" y="4" width="4" height="16" rx="1"/>
+              </svg>
+              <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86a1 1 0 0 0-1.5.86z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tactile Sudoku Board Slab -->
+        <div class="board-slab" id="board-slab">
+          <div class="board" id="sudoku-board" role="grid" aria-label="9 by 9 Sudoku grid"></div>
+
+          <!-- Pause Veil -->
+          <div class="board-overlay pause-overlay" id="pause-overlay" aria-hidden="true">
+            <div class="overlay-card">
+              <div class="overlay-eyebrow">Paused</div>
+              <h2 class="overlay-title">Take a breath</h2>
+              <p class="overlay-copy">Your board and timer are safely held right where you left them.</p>
+              <button class="btn btn-primary" id="btn-resume" type="button">Resume Game</button>
+            </div>
+          </div>
+
+          <!-- Victory Overlay -->
+          <div class="board-overlay victory-overlay" id="victory-overlay" aria-hidden="true">
+            <div class="overlay-card victory-card">
+              <div class="overlay-eyebrow" id="victory-badge">Puzzle Solved</div>
+              <h2 class="overlay-title">Splendidly done</h2>
+              <div class="victory-stats">
+                <div class="v-stat">
+                  <span class="v-val" id="v-time">00:00</span>
+                  <span class="v-label">Time</span>
+                </div>
+                <div class="v-stat">
+                  <span class="v-val" id="v-diff">Beginner</span>
+                  <span class="v-label">Level</span>
+                </div>
+                <div class="v-stat">
+                  <span class="v-val" id="v-mistakes">0</span>
+                  <span class="v-label">Mistakes</span>
+                </div>
+                <div class="v-stat">
+                  <span class="v-val" id="v-hints">0</span>
+                  <span class="v-label">Hints</span>
+                </div>
+              </div>
+              <div class="victory-actions">
+                <button class="btn btn-primary" id="btn-play-again" type="button">New Puzzle</button>
+                <button class="btn btn-secondary" id="btn-next-level" type="button">Next Level</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Control Panel Column -->
+      <aside class="control-column" aria-label="Game controls">
+        <!-- Progress Card -->
+        <div class="panel-card progress-card">
+          <div class="progress-head">
+            <div>
+              <span class="progress-eyebrow" id="panel-level-label">Beginner</span>
+              <div class="progress-title" id="panel-timer">00:00</div>
+            </div>
+            <button class="chip-btn" id="btn-pause-desktop" type="button">
+              <span id="pause-desktop-label">Pause</span>
+            </button>
+          </div>
+
+          <div class="progress-track-wrap">
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="progress-meta">
+              <span id="progress-text">0 / 81 filled</span>
+              <span id="progress-best">Best: —</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hint / Insight Banner (shown dynamically when active) -->
+        <div class="hint-card" id="hint-card" hidden>
+          <div class="hint-header">
+            <span class="hint-tag" id="hint-tag">Logical Hint</span>
+            <button class="hint-close" id="btn-hint-close" type="button" aria-label="Dismiss hint">&times;</button>
+          </div>
+          <p class="hint-body" id="hint-body"></p>
+          <div class="hint-footer">
+            <button class="btn btn-sm btn-primary" id="btn-hint-apply" type="button">Apply</button>
+            <button class="btn btn-sm btn-ghost" id="btn-hint-dismiss" type="button">Got it</button>
+          </div>
+        </div>
+
+        <!-- Tactile Action Toolbar -->
+        <div class="action-bar">
+          <button class="tool-btn" id="btn-undo" type="button" title="Undo (Ctrl/Cmd+Z)" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 14L4 9l5-5"/>
+              <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+            </svg>
+            <span>Undo</span>
+          </button>
+
+          <button class="tool-btn" id="btn-redo" type="button" title="Redo (Ctrl/Cmd+Shift+Z)" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 14l5-5-5-5"/>
+              <path d="M4 20v-7a4 4 0 0 1 4-4h12"/>
+            </svg>
+            <span>Redo</span>
+          </button>
+
+          <button class="tool-btn" id="btn-erase" type="button" title="Erase (Backspace)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 20H7L3 16a2 2 0 0 1 0-2.83l9.9-9.9a2 2 0 0 1 2.83 0l5 5a2 2 0 0 1 0 2.83L13.5 18.3"/>
+              <path d="M7.5 10.5l6 6"/>
+            </svg>
+            <span>Erase</span>
+          </button>
+
+          <button class="tool-btn" id="btn-notes" type="button" title="Toggle pencil notes (N)" aria-pressed="false">
+            <span class="tool-badge" id="notes-badge">OFF</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+            <span>Notes</span>
+          </button>
+
+          <button class="tool-btn" id="btn-hint" type="button" title="Get logical hint (H)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18h6"/>
+              <path d="M10 22h4"/>
+              <path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2Z"/>
+            </svg>
+            <span>Hint</span>
+          </button>
+        </div>
+
+        <!-- Number Pad -->
+        <div class="numpad" id="numpad" role="group" aria-label="Number input pad">
+          <!-- Buttons 1–9 generated by JS for clean count updates -->
+        </div>
+
+        <!-- Secondary Actions -->
+        <div class="secondary-actions">
+          <button class="btn btn-primary btn-new-game" id="btn-new-game" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 0 1 15.5-6.36L21 8"/>
+              <path d="M21 3v5h-5"/>
+              <path d="M21 12a9 9 0 0 1-15.5 6.36L3 16"/>
+              <path d="M3 21v-5h5"/>
+            </svg>
+            <span>New Game</span>
+          </button>
+
+          <button class="btn btn-secondary" id="btn-auto-notes" type="button" title="Fill all valid pencil candidates">
+            Auto-Notes
+          </button>
+
+          <button class="btn btn-ghost" id="btn-restart" type="button" title="Clear your entries and start this puzzle over">
+            Restart
+          </button>
+        </div>
+
+        <!-- Subtle Inline Keyboard Tip -->
+        <p class="kbd-tip">
+          <kbd>1–9</kbd> place &middot; <kbd>N</kbd> notes &middot; <kbd>H</kbd> hint &middot; <kbd>Arrows</kbd> move
+        </p>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Statistics Modal -->
+  <div class="modal-backdrop" id="modal-stats" hidden aria-modal="true" role="dialog" aria-labelledby="stats-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">Your Record</div>
+          <h2 class="modal-title" id="stats-title">Statistics</h2>
+        </div>
+        <button class="modal-close" data-close-modal="modal-stats" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="stats-tabs" id="stats-tabs">
+        <button class="stats-tab is-active" data-stat-diff="beginner" type="button">Beginner</button>
+        <button class="stats-tab" data-stat-diff="intermediate" type="button">Intermediate</button>
+        <button class="stats-tab" data-stat-diff="advanced" type="button">Advanced</button>
+      </div>
+      <div class="stats-grid" id="stats-grid">
+        <!-- Populated by JS -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" id="btn-reset-stats" type="button">Reset stats</button>
+        <button class="btn btn-secondary btn-sm" data-close-modal="modal-stats" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Shortcuts Modal -->
+  <div class="modal-backdrop" id="modal-settings" hidden aria-modal="true" role="dialog" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">Preferences</div>
+          <h2 class="modal-title" id="settings-title">Settings</h2>
+        </div>
+        <button class="modal-close" data-close-modal="modal-settings" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="setting-list">
+        <label class="setting-row">
+          <div class="setting-copy">
+            <strong>Sound Effects</strong>
+            <span>Subtle tactile clicks and completion chimes</span>
+          </div>
+          <input type="checkbox" class="toggle-input" id="opt-sound" checked>
+          <span class="toggle-track" aria-hidden="true"></span>
+        </label>
+
+        <label class="setting-row">
+          <div class="setting-copy">
+            <strong>Highlight Mistakes</strong>
+            <span>Flag entries that conflict with peers or solution</span>
+          </div>
+          <input type="checkbox" class="toggle-input" id="opt-mistakes" checked>
+          <span class="toggle-track" aria-hidden="true"></span>
+        </label>
+
+        <label class="setting-row">
+          <div class="setting-copy">
+            <strong>Auto-Clear Notes</strong>
+            <span>Erase matching pencil notes when placing a digit</span>
+          </div>
+          <input type="checkbox" class="toggle-input" id="opt-auto-notes" checked>
+          <span class="toggle-track" aria-hidden="true"></span>
+        </label>
+
+        <label class="setting-row">
+          <div class="setting-copy">
+            <strong>Highlight Matching Digits</strong>
+            <span>Gently illuminate identical numbers across the grid</span>
+          </div>
+          <input type="checkbox" class="toggle-input" id="opt-matching" checked>
+          <span class="toggle-track" aria-hidden="true"></span>
+        </label>
+      </div>
+
+      <div class="shortcuts-section">
+        <h3 class="shortcuts-heading">Keyboard Shortcuts</h3>
+        <div class="shortcuts-grid">
+          <div class="shortcut-item"><kbd>1</kbd>–<kbd>9</kbd><span>Enter digit (or note)</span></div>
+          <div class="shortcut-item"><kbd>Shift</kbd>+<kbd>1–9</kbd><span>Quick toggle note</span></div>
+          <div class="shortcut-item"><kbd>Arrows</kbd><span>Move selection</span></div>
+          <div class="shortcut-item"><kbd>N</kbd> / <kbd>Space</kbd><span>Toggle Notes mode</span></div>
+          <div class="shortcut-item"><kbd>H</kbd><span>Smart logical hint</span></div>
+          <div class="shortcut-item"><kbd>Z</kbd> / <kbd>⌘Z</kbd><span>Undo move</span></div>
+          <div class="shortcut-item"><kbd>Y</kbd> / <kbd>⇧⌘Z</kbd><span>Redo move</span></div>
+          <div class="shortcut-item"><kbd>P</kbd><span>Pause / resume</span></div>
+          <div class="shortcut-item"><kbd>Del</kbd> / <kbd>0</kbd><span>Erase cell</span></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-primary btn-sm" data-close-modal="modal-settings" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
