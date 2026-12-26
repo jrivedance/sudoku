@@ -199,6 +199,7 @@
 
 html, body {
   min-height: 100%;
+  min-height: 100dvh;
   background-color: var(--bg);
   background-image: var(--bg-glow);
   background-attachment: fixed;
@@ -208,6 +209,7 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
   transition: background-color 0.35s var(--ease-out), color 0.35s var(--ease-out);
   overflow-x: hidden;
+  overscroll-behavior-y: none;
 }
 
 button {
@@ -216,7 +218,9 @@ button {
   background: none;
   border: none;
   cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
 }
 
 button:focus-visible,
@@ -249,8 +253,13 @@ input:focus-visible {
   z-index: 1;
   max-width: 1120px;
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0 auto;
-  padding: 24px 28px 36px;
+  padding:
+    max(24px, env(safe-area-inset-top))
+    max(28px, env(safe-area-inset-right))
+    max(36px, env(safe-area-inset-bottom))
+    max(28px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   gap: 28px;
@@ -1510,7 +1519,11 @@ kbd {
 /* ---------- Responsive Design ---------- */
 @media (max-width: 920px) {
   .app-shell {
-    padding: 16px 18px 28px;
+    padding:
+      max(16px, calc(env(safe-area-inset-top) + 8px))
+      max(18px, env(safe-area-inset-right))
+      max(28px, calc(env(safe-area-inset-bottom) + 12px))
+      max(18px, env(safe-area-inset-left));
     gap: 18px;
   }
 
@@ -1571,7 +1584,11 @@ kbd {
 
 @media (max-width: 500px) {
   .app-shell {
-    padding: 12px 10px 22px;
+    padding:
+      max(12px, calc(env(safe-area-inset-top) + 6px))
+      max(10px, env(safe-area-inset-right))
+      max(20px, calc(env(safe-area-inset-bottom) + 10px))
+      max(10px, env(safe-area-inset-left));
     gap: 12px;
   }
 
